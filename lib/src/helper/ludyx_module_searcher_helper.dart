@@ -1,5 +1,7 @@
 // ignore_for_file: public_member_api_docs
 
+import 'dart:convert';
+
 import 'package:flutter_ludyx/src/helper/base_ludyx_helper.dart';
 import 'package:flutter_ludyx/ludyx_bundle_manager.dart';
 import 'package:lua_dardo_plus/lua.dart';
@@ -18,7 +20,8 @@ class LudyxModuleSearcherHelper(super.ludyx) extends BaseLudyxHelper {
       final String moduleName = state.toStr(1)!;
       final memoryCode = LudyxBundleManager.load(moduleName);
       if (memoryCode != null) {
-        state.loadString(memoryCode);
+        final String path = '${moduleName.replaceAll('.', '/')}.lua';
+        state.load(utf8.encode(memoryCode), path, 't');
         return 1;
       }
 

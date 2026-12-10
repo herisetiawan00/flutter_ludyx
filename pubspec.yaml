@@ -1,6 +1,6 @@
 name: flutter_ludyx
 description: "Flutter Ludyx is an Ludyx server adapter for flutter enabling lightweight mobile with backend-controlled logic"
-version: 0.0.9
+version: 0.1.0
 homepage: "https://herisetiawan.id"
 repository: "https://github.com/herisetiawan00/flutter_ludyx"
 
@@ -20,3 +20,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+
+flutter:
+  assets:
+    - conformance/smoke.lua
+    - conformance/widget.lua
+    - conformance/boom.lua

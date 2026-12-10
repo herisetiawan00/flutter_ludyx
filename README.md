@@ -419,6 +419,26 @@ If that host cannot be reached and no cache exists, the example falls back to `a
 
 ---
 
+## Script contract
+
+A host implements this surface. Scripts should call `App.rebuild()`. `Flutter.rebuild()` remains as an alias and runs the same callback.
+
+| Call | Behavior |
+| :--- | :--- |
+| A table with string field `component` | The host looks up the registered widget and passes the other fields as props. Nested tables and 1-based arrays are children. |
+| `App.rebuild()` | The host asks the screen to call `GetView` again. |
+| `Navigator.pushNamed(name, args)` | Pushes a named route. `args` is optional. |
+| `Navigator.pop(result)` | Pops the current route. `result` is optional. |
+| `require("view.home")` | Loads `view/home.lua`, or `view/home/init.lua`, from the active bundle. |
+| `print(...)` | Sends the text to the host log. |
+| `Http.get(url, callback)` | Fetches an allowlisted `http` or `https` URL. The callback receives one result table on a later turn. |
+
+`Http.get` result fields are `status`, `body`, `json`, and `error`. `status` is `0` when no response was received. `json` is a table for a JSON object or array, and `nil` otherwise. `error` is `nil` when a response was received, including 4xx and 5xx. Redirects are not followed. The host compares the host name to an exact allowlist.
+
+A Lua error that reaches the host includes the script path and the line, for example `[boom.lua:3] attempt to perform arithmetic on a nil value`. The host process keeps running.
+
+`conformance/smoke.lua` is the check for this surface. It requires `conformance/widget.lua`, returns a component table, and calls `App.rebuild()`.
+
 ## Helpers & Sandboxing
 
 ### Sandboxing Security
@@ -439,7 +459,7 @@ LudyxHelper(ludyx).setup({'os'}); // Allows 'os', keeps others stripped
 | :--- | :--- | :--- |
 | `withModuleSearcher()` | `package.searchers` | Enables modular `require('module.submodule')` loading directly from in-memory scripts. |
 | `withNavigatorHelper(key)` | `Navigator.pushNamed()`, `Navigator.pop()` | Delegates navigation actions directly to Flutter's `NavigatorState`. |
-| `withFlutterHelper(onRebuild)` | `Flutter.rebuild()` | Triggers a widget rebuild callback from within Lua. |
+| `withFlutterHelper(onRebuild)` | `App.rebuild()`, `Flutter.rebuild()` | `App.rebuild()` is the stable name. `Flutter.rebuild()` calls the same function. |
 | `withHttpHelper(allowedHosts:)` | `Http.get(url, callback)` | `GET`s an `http` or `https` URL whose host is in `allowedHosts`. The callback receives one result table on a later turn. Redirects are not followed. |
 | `withLogger([callback])` | `print(...)` | Routes Lua `print()` output to `debugPrint` or a custom logging handler. |
 | `withCustomHelper(helper)` | Custom | Allows registering user-defined `BaseLudyxHelper` instances. |

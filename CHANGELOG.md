@@ -1,3 +1,8 @@
+## 0.1.0
+
+* Add `App.rebuild()` as the stable redraw call and keep `Flutter.rebuild()` as an alias
+* Report Lua errors with the script path and line, and pop `callFn` results off the Lua stack
+
 ## 0.0.9
 
 * Keep the last good downloaded Lua bundle and reload the open screen when a new version is applied
