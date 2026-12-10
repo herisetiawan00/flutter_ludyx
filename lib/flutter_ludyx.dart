@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_ludyx/ludyx_bundle_manager.dart';
 import 'package:flutter_ludyx/src/common/extensions/lua_extension.dart';
 import 'package:flutter_ludyx/src/common/types/lua_fn.dart';
@@ -26,7 +28,7 @@ class FlutterLudyx {
   /// Loading main script to use, `path` by default routing to `main.lua`
   void loadMain([String path = 'main.lua']) {
     final code = LudyxBundleManager.loadMain(path);
-    state.loadString(code);
+    state.load(utf8.encode(code), path, 't');
     state.call(0, 0);
   }
 
@@ -52,6 +54,8 @@ class FlutterLudyx {
 
     state.call(args.length, 1);
 
-    return state.toDart();
+    final result = state.toDart(-1);
+    state.pop(1);
+    return result;
   }
 }

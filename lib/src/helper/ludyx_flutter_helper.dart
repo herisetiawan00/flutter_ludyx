@@ -11,15 +11,19 @@ class LudyxFlutterHelper(
 }) extends BaseLudyxHelper {
   @override
   void setup() {
+    _installRebuild('App');
+    _installRebuild('Flutter');
+  }
+
+  void _installRebuild(String globalName) {
     ludyx.state
       ..createTable(0, 1)
       ..pushString('rebuild')
       ..pushDartFunction((LuaState state) {
         onRebuild.call();
         return 0;
-      });
-    ludyx.state.setTable(-3);
-
-    ludyx.state.setGlobal('Flutter');
+      })
+      ..setTable(-3)
+      ..setGlobal(globalName);
   }
 }
